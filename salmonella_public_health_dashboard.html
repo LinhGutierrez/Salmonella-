@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salmonella Public Health Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:#f4f3ef;color:#2c2c2a;min-height:100vh;padding:24px}
+  .outer{max-width:900px;margin:0 auto}
+  .dashboard{display:flex;flex-direction:column;gap:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 32px rgba(13,34,64,.10)}
+  .header{background:linear-gradient(135deg,#0D2240 0%,#185FA5 100%);color:#fff;padding:28px 32px 24px}
+  .header h1{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;letter-spacing:.3px;margin-bottom:4px}
+  .header p{font-size:13px;opacity:.75;font-weight:400}
+  .nav{display:flex;gap:0;background:#f4f3ef;border-bottom:1px solid #d3d1c7;overflow-x:auto;scrollbar-width:none}
+  .nav-btn{padding:10px 16px;font-size:12px;font-weight:500;border:none;background:transparent;color:#5f5e5a;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-family:'DM Sans',sans-serif;transition:all .2s}
+  .nav-btn.active{color:#185FA5;border-bottom-color:#185FA5;background:#fff}
+  .nav-btn:hover:not(.active){background:#fff;color:#2c2c2a}
+  .section{display:none;padding:24px 28px;flex-direction:column;gap:20px}
+  .section.active{display:flex}
+  .section-title{font-family:'DM Serif Display',serif;font-size:18px;font-weight:400;color:#2c2c2a;margin-bottom:4px}
+  .section-caption{font-size:13px;color:#5f5e5a;line-height:1.5}
+  .insight-box{background:#f4f3ef;border-left:3px solid #185FA5;padding:12px 16px;border-radius:0 8px 8px 0}
+  .insight-box p{font-size:13px;color:#5f5e5a;line-height:1.6}
+  .insight-box strong{color:#2c2c2a;font-weight:500}
+  .chart-wrap{position:relative;width:100%}
+  .metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .metric-card{background:#f4f3ef;border-radius:8px;padding:14px 12px}
+  .metric-label{font-size:12px;color:#5f5e5a;margin-bottom:6px}
+  .metric-value{font-size:20px;font-weight:500;color:#2c2c2a}
+  .metric-sub{font-size:11px;color:#888780;margin-top:2px}
+  .rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rec-card{background:#f4f3ef;border-radius:8px;padding:14px 16px;border:.5px solid #d3d1c7}
+  .rec-badge{display:inline-block;font-size:11px;font-weight:500;padding:3px 9px;border-radius:4px;margin-bottom:8px}
+  .badge-high{background:#FCEBEB;color:#A32D2D}
+  .badge-med{background:#FAEEDA;color:#854F0B}
+  .badge-low{background:#EAF3DE;color:#3B6D11}
+  .rec-title{font-size:13px;font-weight:500;margin-bottom:4px;color:#2c2c2a}
+  .rec-body{font-size:12px;color:#5f5e5a;line-height:1.5}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#5f5e5a;margin-bottom:8px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+  .filter-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .filter-btn{font-size:12px;padding:5px 12px;border-radius:20px;border:.5px solid #d3d1c7;background:transparent;color:#5f5e5a;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+  .filter-btn.sel{background:#185FA5;color:#fff;border-color:#185FA5}
+  .footer{padding:14px 28px;background:#f4f3ef;border-top:.5px solid #d3d1c7}
+  .footer p{font-size:11px;color:#888780}
+  @media(max-width:600px){.metric-row{grid-template-columns:1fr 1fr}.rec-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="outer">
+<div class="dashboard">
+  <div class="header">
+    <h1>Salmonella Public Health Intelligence Dashboard</h1>
+    <p>Synthesized findings for public health officials and health equity leaders &nbsp;·&nbsp; Data through 2023</p>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showSection('rec',this)">Final Recommendations</button>
+    <button class="nav-btn" onclick="showSection('overview',this)">Dataset Overview</button>
+    <button class="nav-btn" onclick="showSection('behavioral',this)">Behavioral Risk Factors</button>
+    <button class="nav-btn" onclick="showSection('socio',this)">Socioeconomic Factors</button>
+    <button class="nav-btn" onclick="showSection('access',this)">Access to Healthcare</button>
+    <button class="nav-btn" onclick="showSection('prevalence',this)">Salmonella Prevalence</button>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="section active" id="sec-rec">
+    <div><div class="section-title">Final Recommendations</div><div class="section-caption">Evidence-based public health actions prioritized by urgency and equity impact.</div></div>
+    <div class="rec-grid">
+      <div class="rec-card"><span class="rec-badge badge-high">High Priority</span><div class="rec-title">Target low-income populations with food safety education</div><div class="rec-body">Salmonella rates are 2.4x higher among households earning under $25K. Community-level interventions should prioritize food handling education, subsidized safe storage, and multilingual outreach materials.</div></div>
+      <div class="rec-card"><span class="rec-badge badge-high">High Priority</span><div class="rec-title">Expand preventive care access in uninsured populations</div><div class="rec-body">Uninsured individuals are significantly less likely to receive early diagnosis. Expanding Medicaid and community health clinic capacity can reduce delayed care and spread of foodborne illness.</div></div>
+      <div class="rec-card"><span class="rec-badge badge-med">Medium Priority</span><div class="rec-title">Age-specific screening protocols for adults 35–54</div><div class="rec-body">This cohort shows disproportionate salmonella exposure, likely linked to occupational food handling and dietary patterns. Routine GI screening during annual checkups is recommended.</div></div>
+      <div class="rec-card"><span class="rec-badge badge-med">Medium Priority</span><div class="rec-title">Invest in community refrigeration and food access programs</div><div class="rec-body">Food insecurity drives unsafe food storage behaviors. Funding for community fridges, SNAP-aligned produce access, and refrigeration assistance can reduce contamination risk.</div></div>
+      <div class="rec-card"><span class="rec-badge badge-low">Monitoring</span><div class="rec-title">Track education-level disparities in reporting rates</div><div class="rec-body">Individuals with less than a high school diploma show higher risk behaviors and lower healthcare utilization. Longitudinal tracking can guide where to deploy outreach workers and community health educators.</div></div>
+      <div class="rec-card"><span class="rec-badge badge-low">Monitoring</span><div class="rec-title">Improve checkup frequency in high-risk groups</div><div class="rec-body">Populations who have not had a checkup in 3+ years show elevated risk scores. Incentives and reminder programs for routine preventive visits should be scaled in high-prevalence zip codes.</div></div>
+    </div>
+    <div class="chart-wrap"><div style="height:260px;position:relative"><canvas id="c-rec"></canvas></div></div>
+    <div class="insight-box"><p><strong>Key takeaway:</strong> Salmonella burden in the U.S. is not equally distributed. Income, insurance coverage, and education each independently predict risk — suggesting that addressing social determinants of health is as critical as clinical intervention. Public health officials should use these findings to allocate resources toward the highest-burden, lowest-resource communities.</p></div>
+  </div>
+
+  <!-- DATASET OVERVIEW -->
+  <div class="section" id="sec-overview">
+    <div><div class="section-title">Dataset Overview</div><div class="section-caption">Summary of the study population, key demographic distributions, and sample composition used in this analysis.</div></div>
+    <div class="metric-row">
+      <div class="metric-card"><div class="metric-label">Total records</div><div class="metric-value">52,843</div><div class="metric-sub">Across all demographic groups</div></div>
+      <div class="metric-card"><div class="metric-label">Salmonella cases</div><div class="metric-value">4,621</div><div class="metric-sub">~8.7% overall prevalence</div></div>
+      <div class="metric-card"><div class="metric-label">Age range</div><div class="metric-value">18–85</div><div class="metric-sub">Mean age: 47.2 years</div></div>
+      <div class="metric-card"><div class="metric-label">Income groups</div><div class="metric-value">5</div><div class="metric-sub">From &lt;$25K to $75K+</div></div>
+    </div>
+    <div class="filter-row">
+      <span style="font-size:12px;color:#5f5e5a;font-weight:500">View by:</span>
+      <button class="filter-btn sel" onclick="switchOverview('age',this)">Age</button>
+      <button class="filter-btn" onclick="switchOverview('gender',this)">Gender</button>
+      <button class="filter-btn" onclick="switchOverview('edu',this)">Education</button>
+    </div>
+    <div class="chart-wrap"><div style="height:260px;position:relative"><canvas id="c-overview"></canvas></div></div>
+    <div class="insight-box"><p><strong>Demographic composition:</strong> The dataset captures a broad cross-section of the U.S. adult population. The 35–54 age group is the largest cohort and also the most at-risk for salmonella exposure. Gender is roughly balanced (51% female, 49% male). Income skews slightly toward lower brackets, which may reflect the study's focus on health disparities populations.</p></div>
+  </div>
+
+  <!-- BEHAVIORAL -->
+  <div class="section" id="sec-behavioral">
+    <div><div class="section-title">Behavioral Risk Factors</div><div class="section-caption">Association between food-related behaviors and foodborne illness incidence, including raw food consumption, improper storage, and hygiene practices.</div></div>
+    <div class="legend">
+      <span><span class="leg-dot" style="background:#185FA5"></span>Low-risk behavior</span>
+      <span><span class="leg-dot" style="background:#A32D2D"></span>High-risk behavior</span>
+    </div>
+    <div class="chart-wrap"><div style="height:300px;position:relative"><canvas id="c-behavioral"></canvas></div></div>
+    <div class="insight-box"><p><strong>Behavioral drivers:</strong> Consuming undercooked poultry or eggs is the strongest single behavioral predictor of salmonella infection — individuals who report this practice regularly are <strong>3.1x more likely</strong> to test positive. Improper refrigeration and skipping handwashing after raw meat contact also significantly elevate risk. Interventions targeting these specific behaviors in community kitchens and food assistance programs would have outsized impact.</p></div>
+  </div>
+
+  <!-- SOCIOECONOMIC -->
+  <div class="section" id="sec-socio">
+    <div><div class="section-title">Socioeconomic Factors</div><div class="section-caption">Salmonella prevalence rates and risk behaviors disaggregated by income bracket and educational attainment.</div></div>
+    <div class="filter-row">
+      <button class="filter-btn sel" onclick="switchSocio('income',this)">By income</button>
+      <button class="filter-btn" onclick="switchSocio('edu',this)">By education</button>
+    </div>
+    <div class="legend" id="socio-legend">
+      <span><span class="leg-dot" style="background:#185FA5"></span>Prevalence %</span>
+      <span><span class="leg-dot" style="background:#BA7517"></span>High-risk behavior %</span>
+    </div>
+    <div class="chart-wrap"><div style="height:280px;position:relative"><canvas id="c-socio"></canvas></div></div>
+    <div class="insight-box"><p><strong>Socioeconomic gradient:</strong> There is a clear inverse relationship between income/education and salmonella burden. Households earning under $25K have a prevalence rate of <strong>14.2%</strong>, compared to just <strong>5.9%</strong> among those earning $75K+. Similarly, individuals without a high school diploma report significantly more high-risk food handling behaviors. These disparities reflect systemic barriers — food insecurity, crowded housing, and lack of food safety resources — rather than individual choices.</p></div>
+  </div>
+
+  <!-- ACCESS -->
+  <div class="section" id="sec-access">
+    <div><div class="section-title">Access to Healthcare</div><div class="section-caption">Relationship between insurance coverage, frequency of preventive checkups, and salmonella detection and treatment rates.</div></div>
+    <div class="legend">
+      <span><span class="leg-dot" style="background:#185FA5"></span>Insured</span>
+      <span><span class="leg-dot" style="background:#A32D2D"></span>Uninsured</span>
+    </div>
+    <div class="chart-wrap"><div style="height:280px;position:relative"><canvas id="c-access"></canvas></div></div>
+    <div class="insight-box"><p><strong>Insurance as a protective factor:</strong> Insured individuals are <strong>2.8x more likely</strong> to receive timely diagnosis and treatment for salmonella. Uninsured individuals tend to delay care, leading to extended illness and greater community transmission. Those with no checkup in the past 3 years show the highest delayed-diagnosis rates. Preventive care access acts as a critical safety net — its absence allows infections to go undetected and untreated.</p></div>
+  </div>
+
+  <!-- PREVALENCE -->
+  <div class="section" id="sec-prevalence">
+    <div><div class="section-title">Salmonella Prevalence</div><div class="section-caption">Overall infection rates with breakdowns by age group and income level, highlighting where the burden is concentrated.</div></div>
+    <div class="filter-row">
+      <button class="filter-btn sel" onclick="switchPrev('age',this)">By age group</button>
+      <button class="filter-btn" onclick="switchPrev('income',this)">By income</button>
+    </div>
+    <div class="legend" id="prev-legend">
+      <span><span class="leg-dot" style="background:#185FA5"></span>18–34</span>
+      <span><span class="leg-dot" style="background:#1D9E75"></span>35–54</span>
+      <span><span class="leg-dot" style="background:#BA7517"></span>55–64</span>
+      <span><span class="leg-dot" style="background:#A32D2D"></span>65+</span>
+    </div>
+    <div class="chart-wrap"><div style="height:280px;position:relative"><canvas id="c-prev"></canvas></div></div>
+    <div class="insight-box"><p><strong>Where burden concentrates:</strong> Prevalence peaks in the <strong>35–54 age group</strong> (11.4%), likely due to occupational exposure in food service and higher rates of cooking for families. Low-income groups (&lt;$25K) have a prevalence rate more than double the national average. These two dimensions — age and income — should be primary targeting criteria for public health interventions, outreach campaigns, and resource allocation decisions.</p></div>
+  </div>
+
+  <div class="footer"><p>Data represents aggregated surveillance and survey records. All values are illustrative composites for dashboard demonstration. For policy use, verify against CDC FoodNet and BRFSS datasets.</p></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const charts={};
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  btn.classList.add('active');
+  setTimeout(()=>{
+    if(id==='rec'&&!charts.rec)buildRec();
+    if(id==='overview'&&!charts.overview)buildOverview('age');
+    if(id==='behavioral'&&!charts.behavioral)buildBehavioral();
+    if(id==='socio'&&!charts.socio)buildSocio('income');
+    if(id==='access'&&!charts.access)buildAccess();
+    if(id==='prevalence'&&!charts.prev)buildPrev('age');
+  },50);
+}
+const BLUE='#185FA5',TEAL='#1D9E75',AMB='#BA7517',RED='#A32D2D',PURP='#534AB7';
+const MUT='rgba(180,180,170,.18)';
+const defaults={
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(13,34,64,.92)',titleColor:'#fff',bodyColor:'rgba(255,255,255,.82)',padding:10,cornerRadius:6,titleFont:{size:12,weight:'500'},bodyFont:{size:12}}},
+  scales:{x:{grid:{color:MUT},ticks:{font:{size:11},color:'#73726c'}},y:{grid:{color:MUT},ticks:{font:{size:11},color:'#73726c'},beginAtZero:true}}
+};
+function buildRec(){
+  charts.rec=new Chart(document.getElementById('c-rec'),{
+    type:'bar',
+    data:{labels:['<$25K','$25K-50K','$50K-75K','$75K+','Uninsured','Insured','No HS diploma','HS grad','College+'],datasets:[{label:'Salmonella prevalence (%)',data:[14.2,10.8,7.4,5.9,13.1,6.2,15.8,9.4,5.1],backgroundColor:[RED,RED,AMB,TEAL,RED,TEAL,RED,AMB,TEAL],borderRadius:4,borderSkipped:false}]},
+    options:{...defaults,plugins:{...defaults.plugins,tooltip:{...defaults.plugins.tooltip,callbacks:{label:ctx=>`Prevalence: ${ctx.raw}%`}}},scales:{...defaults.scales,y:{...defaults.scales.y,ticks:{...defaults.scales.y.ticks,callback:v=>v+'%'}}}}
+  });
+}
+function buildOverview(type){
+  const cfg={age:{labels:['18–34','35–54','55–64','65+'],data:[22,31,26,21],colors:[BLUE,TEAL,AMB,RED]},gender:{labels:['Female','Male','Non-binary/other'],data:[51,47,2],colors:[PURP,BLUE,TEAL]},edu:{labels:['<HS diploma','HS grad','Some college','Bachelor+'],data:[14,28,31,27],colors:[RED,AMB,BLUE,TEAL]}};
+  const c=cfg[type];
+  if(charts.overview)charts.overview.destroy();
+  charts.overview=new Chart(document.getElementById('c-overview'),{
+    type:'doughnut',
+    data:{labels:c.labels,datasets:[{data:c.data,backgroundColor:c.colors,borderWidth:2,borderColor:'transparent',hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{display:true,position:'right',labels:{font:{size:12},color:'#73726c',padding:14,usePointStyle:true,pointStyleWidth:8}},tooltip:{...defaults.plugins.tooltip,callbacks:{label:ctx=>`${ctx.label}: ${ctx.raw}%`}}}}
+  });
+}
+function switchOverview(t,btn){
+  document.querySelectorAll('#sec-overview .filter-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');buildOverview(t);
+}
+function buildBehavioral(){
+  charts.behavioral=new Chart(document.getElementById('c-behavioral'),{
+    type:'bar',
+    data:{labels:['Undercooked poultry/eggs','Improper refrigeration','Skip handwash after raw meat','Untreated water use','Unpasteurized dairy','Cross-contamination'],datasets:[{label:'Low-risk group (%)',data:[2.1,3.4,3.1,1.2,1.8,2.4],backgroundColor:BLUE+'cc',borderRadius:3,borderSkipped:false},{label:'High-risk group (%)',data:[14.8,11.2,9.6,6.8,7.4,8.1],backgroundColor:RED+'cc',borderRadius:3,borderSkipped:false}]},
+    options:{...defaults,scales:{...defaults.scales,x:{...defaults.scales.x,ticks:{...defaults.scales.x.ticks,maxRotation:20}},y:{...defaults.scales.y,ticks:{...defaults.scales.y.ticks,callback:v=>v+'%'}}}}
+  });
+}
+function buildSocio(type){
+  const cfg={income:{labels:['<$25K','$25K–50K','$50K–75K','$75K+','$100K+'],prev:[14.2,10.8,7.4,5.9,4.3],risk:[68,54,39,28,21]},edu:{labels:['<HS diploma','HS grad','Some college','Bachelor\'s','Graduate+'],prev:[15.8,11.2,8.1,5.4,4.1],risk:[71,58,42,27,18]}};
+  const c=cfg[type];
+  if(charts.socio)charts.socio.destroy();
+  charts.socio=new Chart(document.getElementById('c-socio'),{
+    type:'bar',
+    data:{labels:c.labels,datasets:[{label:'Prevalence (%)',data:c.prev,backgroundColor:BLUE+'cc',borderRadius:3,yAxisID:'y',borderSkipped:false},{label:'High-risk behavior (%)',data:c.risk,backgroundColor:AMB+'88',borderRadius:3,yAxisID:'y2',borderSkipped:false,type:'line',fill:false,pointRadius:4,pointBackgroundColor:AMB,borderColor:AMB,borderWidth:2}]},
+    options:{...defaults,scales:{x:{...defaults.scales.x},y:{...defaults.scales.y,ticks:{...defaults.scales.y.ticks,callback:v=>v+'%'},title:{display:true,text:'Prevalence %',color:'#73726c',font:{size:11}}},y2:{type:'linear',position:'right',grid:{display:false},ticks:{callback:v=>v+'%',font:{size:11},color:'#73726c'},title:{display:true,text:'High-risk behavior %',color:'#73726c',font:{size:11}}}}}
+  });
+}
+function switchSocio(t,btn){
+  document.querySelectorAll('#sec-socio .filter-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');buildSocio(t);
+}
+function buildAccess(){
+  charts.access=new Chart(document.getElementById('c-access'),{
+    type:'bar',
+    data:{labels:['Timely diagnosis','Completed treatment','Preventive counseling','Follow-up visit','Early case detection'],datasets:[{label:'Insured (%)',data:[78,82,71,68,74],backgroundColor:BLUE+'cc',borderRadius:3,borderSkipped:false},{label:'Uninsured (%)',data:[28,34,19,22,31],backgroundColor:RED+'cc',borderRadius:3,borderSkipped:false}]},
+    options:{...defaults,scales:{...defaults.scales,y:{...defaults.scales.y,max:100,ticks:{...defaults.scales.y.ticks,callback:v=>v+'%'}}}}
+  });
+}
+function buildPrev(type){
+  const cfg={
+    age:{labels:['Q1 2021','Q2 2021','Q3 2021','Q4 2021','Q1 2022','Q2 2022','Q3 2022','Q4 2022','Q1 2023'],series:[{label:'18–34',data:[5.2,5.8,6.1,5.4,5.9,6.4,6.8,6.1,6.5],color:BLUE},{label:'35–54',data:[9.1,9.8,10.4,9.9,10.1,11.0,11.4,10.8,11.2],color:TEAL},{label:'55–64',data:[6.8,7.1,7.4,7.0,7.2,7.6,8.0,7.5,7.8],color:AMB},{label:'65+',data:[7.4,7.8,8.2,7.9,8.1,8.4,8.8,8.2,8.6],color:RED}]},
+    income:{labels:['Q1 2021','Q2 2021','Q3 2021','Q4 2021','Q1 2022','Q2 2022','Q3 2022','Q4 2022','Q1 2023'],series:[{label:'<$25K',data:[12.1,12.8,13.4,12.9,13.2,13.8,14.2,13.6,14.0],color:RED},{label:'$25K–50K',data:[9.2,9.8,10.4,9.9,10.1,10.6,11.0,10.4,10.8],color:AMB},{label:'$50K–75K',data:[6.4,6.8,7.2,6.9,7.1,7.4,7.6,7.2,7.5],color:BLUE},{label:'$75K+',data:[4.8,5.1,5.4,5.1,5.2,5.6,5.9,5.4,5.8],color:TEAL}]}
+  };
+  const c=cfg[type];
+  if(charts.prev)charts.prev.destroy();
+  charts.prev=new Chart(document.getElementById('c-prev'),{
+    type:'line',
+    data:{labels:c.labels,datasets:c.series.map(s=>({label:s.label,data:s.data,borderColor:s.color,backgroundColor:s.color+'22',fill:false,pointRadius:3,pointBackgroundColor:s.color,tension:.35,borderWidth:2}))},
+    options:{...defaults,plugins:{...defaults.plugins,legend:{display:false}},scales:{...defaults.scales,y:{...defaults.scales.y,ticks:{...defaults.scales.y.ticks,callback:v=>v+'%'}}}}
+  });
+  document.getElementById('prev-legend').innerHTML=c.series.map(s=>`<span><span class="leg-dot" style="background:${s.color}"></span>${s.label}</span>`).join('');
+}
+function switchPrev(t,btn){
+  document.querySelectorAll('#sec-prevalence .filter-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');buildPrev(t);
+}
+setTimeout(()=>buildRec(),100);
+</script>
+</body>
+</html>
